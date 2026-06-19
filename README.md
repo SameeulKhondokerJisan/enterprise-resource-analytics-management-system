@@ -1,0 +1,98 @@
+# Enterprise Resource & Analytics Management System (ERAMS)
+
+## Overview
+The Enterprise Resource & Analytics Management System (ERAMS) is a console-based enterprise management application written in C. The system integrates employee management, payroll processing, inventory tracking, sales operations, and analytics into a single platform.
+
+It also includes authentication, logging, and file-based storage to simulate a simplified enterprise resource planning system.
+
+## Features
+
+### Authentication System
+- Admin login with username and password
+- Password hashing for security
+- Automatic administrator initialization
+
+### Employee Management
+- Add employee records
+- View employee information
+- Store department, salary, attendance, and performance data
+
+### Payroll Processing
+- Automatic salary calculation
+- Performance-based bonuses
+- Attendance-based incentives
+- Tax deduction simulation
+
+### Inventory Management
+- Add inventory items
+- View inventory records
+- Automatic low-stock alerts based on reorder level
+
+### Sales Processing
+- Process item sales
+- Automatically update inventory after sales
+- Record transactions with timestamps
+
+### Sales Analytics
+The system analyzes transaction data and generates statistical insights including:
+
+- Total number of transactions
+- Average sale value
+- Variance
+- Standard deviation
+
+### Activity Logging
+System operations are logged including:
+
+- User login
+- Employee additions
+- Inventory updates
+- Sales transactions
+- Analytics generation
+- System exit
+
+## Technologies Used
+- C Programming Language
+- Standard C Libraries
+- File-based persistent storage
+
+## System Data Files
+
+| File | Purpose |
+|-----|-----|
+| users.dat | Authentication records |
+| employees.dat | Employee data |
+| inventory.dat | Inventory records |
+| sales.dat | Sales transaction records |
+| logs.txt | System activity logs |
+
+## Default Admin Login
+
+Username: admin  
+Password: admin123
+
+## Program Menu
+
+1. Add Employee  
+2. View Employees  
+3. Payroll Report  
+4. Add Item  
+5. View Inventory  
+6. Create Sale  
+7. Sales Analytics  
+8. Exit  
+
+## Learning Objectives
+
+This project demonstrates:
+
+- Enterprise resource management concepts
+- File handling in C
+- Payroll computation systems
+- Inventory management
+- Sales processing
+- Statistical analytics
+- Console-based enterprise applications
+
+## Author
+Jisan
