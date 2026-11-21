@@ -1,0 +1,12 @@
+# Compiled program
+erams
+erams_enterprise
+*.o
+*.out
+
+# Data and log files the program creates at runtime
+*.dat
+*logs.txt
+
+# OS files
+.DS_Store
