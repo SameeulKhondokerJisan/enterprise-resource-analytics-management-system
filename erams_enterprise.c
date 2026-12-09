@@ -1,8 +1,82 @@
 #include <stdio.h>
+#include <limits.h>
+#include <errno.h>
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
 #include <time.h>
+
+
+/* ===================== INPUT HELPERS ===================== */
+/* Every read takes one whole line, so a wrong entry cannot leave text behind for the next prompt.
+   A line longer than the field is refused and asked for again, never cut short and saved.
+   Windows line endings (\r\n) are accepted. At the end of input (Ctrl+D, or a closed pipe)
+   the program exits instead of looping. */
+
+static void read_line(char *buf, size_t size) {
+    for (;;) {
+        if (!fgets(buf, (int)size, stdin)) {
+            printf("\n");
+            exit(EXIT_SUCCESS);
+        }
+        size_t len = strcspn(buf, "\n");
+        int too_long = 0;
+        if (buf[len] == '\n') {
+            buf[len] = '\0';
+        } else {
+            /* The buffer filled up: the line fits only if its end comes next. */
+            int c = getchar();
+            if (c == '\r') {
+                c = getchar();
+            }
+            if (c != '\n' && c != EOF) {
+                too_long = 1;
+                while ((c = getchar()) != '\n' && c != EOF) {
+                }
+            }
+        }
+        len = strlen(buf);
+        if (len > 0 && buf[len - 1] == '\r') {
+            buf[len - 1] = '\0';
+        }
+        if (!too_long) {
+            return;
+        }
+        printf("Too long (at most %lu characters). Try again: ", (unsigned long)(size - 1));
+    }
+}
+
+static void read_int(int *out) {
+    char buf[64];
+    for (;;) {
+        char *end;
+        read_line(buf, sizeof(buf));
+        errno = 0;
+        long v = strtol(buf, &end, 10);
+        while (*end == ' ' || *end == '\t') end++;
+        if (end != buf && *end == '\0' && errno == 0 && v >= INT_MIN && v <= INT_MAX) {
+            *out = (int)v;
+            return;
+        }
+        printf("Please enter a whole number: ");
+    }
+}
+
+static void read_float(float *out) {
+    char buf[64];
+    for (;;) {
+        char *end;
+        read_line(buf, sizeof(buf));
+        errno = 0;
+        float v = strtof(buf, &end);
+        while (*end == ' ' || *end == '\t') end++;
+        if (end != buf && *end == '\0' && errno == 0) {
+            *out = v;
+            return;
+        }
+        printf("Please enter a number: ");
+    }
+}
 
 /* =========================================================
    ENTERPRISE RESOURCE & ANALYTICS MANAGEMENT SYSTEM
@@ -64,7 +138,7 @@ void logActivity(const char *msg) {
 
 /* ======================= AUTH ======================= */
 
-void initializeAdmin() {
+void initializeAdmin(void) {
     FILE *fp = fopen("users.dat", "rb");
     if (fp) {
         fclose(fp);
@@ -72,21 +146,29 @@ void initializeAdmin() {
     }
 
     fp = fopen("users.dat", "wb");
+
+    if (!fp) {
+
+        perror("Cannot create users.dat");
+
+        exit(EXIT_FAILURE);
+
+    }
     User admin = {1, "admin", 0, 1};
     admin.password_hash = hashPassword("admin123");
     fwrite(&admin, sizeof(User), 1, fp);
     fclose(fp);
 }
 
-int login() {
+int login(void) {
     char username[30], password[30];
     unsigned long hash;
     User u;
 
     printf("Username: ");
-    scanf("%s", username);
+    read_line(username, sizeof(username));
     printf("Password: ");
-    scanf("%s", password);
+    read_line(password, sizeof(password));
 
     hash = hashPassword(password);
 
@@ -108,18 +190,18 @@ int login() {
 
 /* ======================= EMPLOYEE ======================= */
 
-void addEmployee() {
+void addEmployee(void) {
     FILE *fp = fopen("employees.dat", "ab");
     if (!fp) return;
 
     Employee e;
 
-    printf("Employee ID: "); scanf("%d", &e.id);
-    printf("Name: "); scanf(" %[^\n]", e.name);
-    printf("Department: "); scanf(" %[^\n]", e.department);
-    printf("Base Salary: "); scanf("%f", &e.base_salary);
-    printf("Attendance Days: "); scanf("%d", &e.attendance_days);
-    printf("Performance Score (1-10): "); scanf("%d", &e.performance_score);
+    printf("Employee ID: "); read_int(&e.id);
+    printf("Name: "); read_line(e.name, sizeof(e.name));
+    printf("Department: "); read_line(e.department, sizeof(e.department));
+    printf("Base Salary: "); read_float(&e.base_salary);
+    printf("Attendance Days: "); read_int(&e.attendance_days);
+    printf("Performance Score (1-10): "); read_int(&e.performance_score);
 
     fwrite(&e, sizeof(Employee), 1, fp);
     fclose(fp);
@@ -127,7 +209,7 @@ void addEmployee() {
     logActivity("Employee added.");
 }
 
-void viewEmployees() {
+void viewEmployees(void) {
     FILE *fp = fopen("employees.dat", "rb");
     if (!fp) return;
 
@@ -149,7 +231,7 @@ float calculateNetSalary(Employee e) {
     return e.base_salary + bonus + attendance_bonus - tax;
 }
 
-void payrollReport() {
+void payrollReport(void) {
     FILE *fp = fopen("employees.dat", "rb");
     if (!fp) return;
 
@@ -167,17 +249,17 @@ void payrollReport() {
 
 /* ======================= INVENTORY ======================= */
 
-void addItem() {
+void addItem(void) {
     FILE *fp = fopen("inventory.dat", "ab");
     if (!fp) return;
 
     Item i;
 
-    printf("Item ID: "); scanf("%d", &i.id);
-    printf("Item Name: "); scanf(" %[^\n]", i.name);
-    printf("Quantity: "); scanf("%d", &i.quantity);
-    printf("Price: "); scanf("%f", &i.price);
-    printf("Reorder Level: "); scanf("%d", &i.reorder_level);
+    printf("Item ID: "); read_int(&i.id);
+    printf("Item Name: "); read_line(i.name, sizeof(i.name));
+    printf("Quantity: "); read_int(&i.quantity);
+    printf("Price: "); read_float(&i.price);
+    printf("Reorder Level: "); read_int(&i.reorder_level);
 
     fwrite(&i, sizeof(Item), 1, fp);
     fclose(fp);
@@ -185,7 +267,7 @@ void addItem() {
     logActivity("Inventory item added.");
 }
 
-void viewInventory() {
+void viewInventory(void) {
     FILE *fp = fopen("inventory.dat", "rb");
     if (!fp) return;
 
@@ -205,17 +287,26 @@ void viewInventory() {
 
 /* ======================= SALES ======================= */
 
-void createSale() {
+void createSale(void) {
     FILE *ifp = fopen("inventory.dat", "rb+");
     FILE *sfp = fopen("sales.dat", "ab");
 
-    if (!ifp || !sfp) return;
+    if (!ifp || !sfp) {
+
+        if (ifp) fclose(ifp);
+        if (sfp) fclose(sfp);
+
+        printf("Could not open the data files.\n");
+
+        return;
+
+    }
 
     int id, qty;
     Item i;
 
-    printf("Item ID: "); scanf("%d", &id);
-    printf("Quantity: "); scanf("%d", &qty);
+    printf("Item ID: "); read_int(&id);
+    printf("Quantity: "); read_int(&qty);
 
     while (fread(&i, sizeof(Item), 1, ifp)) {
         if (i.id == id) {
@@ -231,7 +322,7 @@ void createSale() {
                 s.total_amount = qty * i.price;
 
                 time_t now = time(NULL);
-                strcpy(s.timestamp, ctime(&now));
+                snprintf(s.timestamp, sizeof(s.timestamp), "%s", ctime(&now));
 
                 fwrite(&s, sizeof(Sale), 1, sfp);
 
@@ -250,7 +341,7 @@ void createSale() {
 
 /* ======================= ANALYTICS ======================= */
 
-void salesAnalytics() {
+void salesAnalytics(void) {
     FILE *fp = fopen("sales.dat", "rb");
     if (!fp) return;
 
@@ -293,7 +384,7 @@ void salesAnalytics() {
 
 /* ======================= MAIN ======================= */
 
-int main() {
+int main(void) {
     initializeAdmin();
 
     printf("=== ERAMS ENTERPRISE SYSTEM ===\n");
@@ -312,7 +403,7 @@ int main() {
         printf("7.Sales Analytics\n");
         printf("8.Exit\n");
         printf("Choice: ");
-        scanf("%d", &choice);
+        read_int(&choice);
 
         switch (choice) {
             case 1: addEmployee(); break;
