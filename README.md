@@ -75,12 +75,12 @@ Needs a C compiler (gcc or clang) and make.
 ```bash
 make            # builds ./erams_enterprise with -std=c11 -Wall -Wextra -Wpedantic
 ./erams_enterprise
-make test       # smoke test: wrong password, invalid menu input, normal exit
+make test       # smoke test: wrong password, invalid menu input, normal exit, CRLF input, overlong entry
 ```
 
 Without make: `gcc -std=c11 -O2 erams_enterprise.c -o erams_enterprise -lm`. The program creates its `.dat` data files and its log file on first run.
 
-Every entry is read as a whole line and checked, so typing a letter where a number is expected asks again instead of looping forever. GitHub Actions builds the program with gcc and clang, with warnings treated as errors, and runs the smoke test on every push and pull request.
+Every entry is read as a whole line and checked, so typing a letter where a number is expected asks again instead of looping forever. An entry longer than its field is refused and asked for again instead of being cut short, and input with Windows line endings works. GitHub Actions builds the program with gcc and clang, with warnings treated as errors, and runs the smoke test on every push and pull request.
 
 ## Project Report
 
